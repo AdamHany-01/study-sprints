@@ -1,4 +1,4 @@
-const CACHE = 'sprints-v1';
+const CACHE = 'sprints-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -15,7 +15,13 @@ const ASSETS = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return cache.addAll(ASSETS);
+      // One missing file must never cost the whole offline cache, so each asset
+      // is cached on its own and a failure is ignored.
+      return Promise.all(ASSETS.map(function (asset) {
+        return cache.add(asset).catch(function () {
+          return null;
+        });
+      }));
     }).then(function () {
       return self.skipWaiting();
     })
